@@ -1,0 +1,26 @@
+[Unit]
+Description=WhatsApp Rotation Automation RPA Service
+After=network.target
+
+[Service]
+Type=notify
+User=www-data
+WorkingDirectory=/opt/whatsapp-rotation
+Environment="PATH=/opt/whatsapp-rotation/venv/bin"
+EnvironmentFile=/opt/whatsapp-rotation/.env
+ExecStart=/opt/whatsapp-rotation/venv/bin/gunicorn \
+    --workers 2 \
+    --worker-class sync \
+    --bind 0.0.0.0:5000 \
+    --timeout 300 \
+    --access-logfile /var/log/whatsapp_rotation_access.log \
+    --error-logfile /var/log/whatsapp_rotation_error.log \
+    whatsapp_rotation_automation:app
+
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
